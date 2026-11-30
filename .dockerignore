@@ -6,3 +6,7 @@
 !local_forecast/*.py
 !.streamlit/
 !.streamlit/config.toml
+
+!examples/
+!examples/sample_campaign.csv
+!examples/uci_online_retail_daily.csv

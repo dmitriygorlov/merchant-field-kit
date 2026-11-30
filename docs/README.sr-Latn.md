@@ -13,6 +13,14 @@ docker run --rm -p 127.0.0.1:8501:8501 merchant-field-kit
 
 Ako koristite Python 3.12, pogledajte [uputstvo za instalaciju i pokretanje](../README.md#run-locally). Otvorite [localhost:8501](http://localhost:8501), probajte primer prodavnice i odaberite prihod, komade ili oba pokazatelja. Prognozu za 28 dana možete preuzeti kao CSV. Internet je potreban za instalaciju, ne za izračunavanje. Kada alat pokrenete lokalno, datoteka ostaje na vašem računaru. Podaci o kupcima nisu potrebni.
 
+## Koje proizvode ponuditi kupcu u email kampanji?
+
+U lokalnoj aplikaciji izaberite **Preporuke za email kampanju → Isprobaj primer → Napravi preporuke**. Ili učitajte CSV: jedan kupljeni proizvod po redu, kolone `customer_id`, `sku` i po želji `product_name`, `quantity` i `order_id`. Dodatna polja se ne koriste. Koristite šifre kupaca umesto imena ili email adresa. Alat ne šalje poruke.
+
+Model uči veze među artiklima iz istorije kupovine. Predlaže do 10 artikala koje kupac nije ranije kupio, prikazuje osnov preporuke i označava dopune na osnovu popularnosti. Preuzmite `campaign_recommendations.csv` sa ID-jem kupca, šifrom artikla, rangom i razlogom. Pre slanja proverite zalihe i saglasnost primalaca u svom alatu. Ovo nije lista za ponovnu kupovinu niti procena rasta prihoda.
+
+Isprobajte **Prognoza prodaje → Primer stvarne prodaje** za prognozu stvarne prodaje u GBP. Oba stvarna primera su prilagođena iz skupa [UCI Online Retail](online-retail-demo.md), a sintetički primer je i dalje dostupan.
+
 ## Šta možete da učitate
 
 | Način unosa | Kolone | Primer |

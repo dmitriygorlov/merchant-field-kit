@@ -8,6 +8,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY forecast_app.py .
 COPY local_forecast/ local_forecast/
+COPY examples/sample_campaign.csv examples/uci_online_retail_daily.csv examples/
 COPY .streamlit/config.toml .streamlit/config.toml
 USER merchantkit
 EXPOSE 8501

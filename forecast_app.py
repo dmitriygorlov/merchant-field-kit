@@ -1,4 +1,6 @@
 """Local, CSV-in / forecast-out app."""
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
@@ -8,6 +10,7 @@ from local_forecast.forecast import (
 )
 
 from local_forecast.sales import AmbiguousMoneyError
+from local_forecast.recommend_ui import COPY as REC_COPY, render_recommendations
 
 st.set_page_config(page_title="Merchant Field Kit", page_icon="📦")
 lang = st.selectbox("Language / Язык / Jezik", list(LANGUAGES), format_func=LANGUAGES.get, key="language")
@@ -18,16 +21,26 @@ def t(key):
     return COPY[key][locale]
 
 
+tool = st.radio(REC_COPY["tool"][locale], ["forecast", "recs"],
+                format_func=lambda key: REC_COPY[key][locale], horizontal=True, key="tool")
+if tool == "recs":
+    render_recommendations(locale)
+    st.stop()
+
 st.title(t("title"))
 st.write(t("intro"))
 st.caption(t("privacy"))
-mode = st.radio(t("source"), ["sample", "daily", "orders"], format_func=t, horizontal=True, key="mode")
+mode = st.radio(t("source"), ["sample", "retail", "daily", "orders"], format_func=t, horizontal=True, key="mode")
 target = st.radio(t("target"), ["revenue", "units_ordered", "both"], format_func=t, horizontal=True, key="target")
 metrics = ("revenue", "units_ordered") if target == "both" else (target,)
 order = "auto"
 if mode == "sample":
     raw = sample_sales_csv()
     st.download_button(t("sample_csv"), raw, "sample_orders.csv", "text/csv")
+elif mode == "retail":
+    raw = (Path(__file__).resolve().parent / "examples" / "uci_online_retail_daily.csv").read_bytes()
+    st.download_button(t("retail_csv"), raw, "uci_online_retail_daily.csv", "text/csv")
+    st.caption(t("retail_note"))
 else:
     upload = st.file_uploader(t("upload"), type=["csv"], help=t("upload_help"), key="sales_csv")
     raw = upload.getvalue() if upload else None
@@ -44,7 +57,7 @@ signature = (mode, target, order, raw)
 if st.button(t("run"), type="primary", disabled=raw is None, key="run"):
     st.session_state.pop("forecast_result", None)
     try:
-        data = load_sales_csv(raw, input_kind="daily" if mode == "daily" else "orders", date_order=order)
+        data = load_sales_csv(raw, input_kind="daily" if mode in {"daily", "retail"} else "orders", date_order=order)
         histories = {metric: sales_history(data, metric) for metric in metrics}
         with st.spinner(t("fitting")):
             runs = {metric: run_forecast(history, metric=metric) for metric, history in histories.items()}
@@ -72,7 +85,7 @@ if saved and saved[0] == signature:
         st.subheader(f'{t(metric)} · {t("method")}: {t(winner)}')
         column = f"{metric}_forecast"
         total = forecast[column].sum()
-        amount = f'{total:,.2f} {t("amount")}' if metric == "revenue" else f'{total:,} {t("units")}'
+        amount = f'{total:,.2f} {("GBP" if mode == "retail" else t("amount"))}' if metric == "revenue" else f'{total:,} {t("units")}'
         st.metric(t("total"), amount)
         actual = pd.Series(hist.y.to_numpy(), index=hist.ds, name=t("observed")).tail(56)
         expected = pd.Series(forecast[column].to_numpy(), index=pd.to_datetime(forecast.date), name=t("forecast"))

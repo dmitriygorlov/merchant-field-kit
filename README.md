@@ -32,6 +32,14 @@ python -m venv .venv
 
 Open [localhost:8501](http://localhost:8501), try the synthetic shop first, then choose revenue, units or both. Download the next 28 days as CSV. Install/build needs internet; forecasting does not. Run locally to keep your CSV on your machine; a hosted Python app would receive the file. Do not include customer data.
 
+## What products should I feature in an email?
+
+In the local app choose **Email product recommendations → Try sample → Generate recommendations**. Or upload a CSV with one purchased product per row: `customer_id`, `sku`, and optionally `product_name`, `quantity`, and `order_id`. Extra fields are ignored. Use opaque IDs, never email addresses or names. The tool doesn't send anything.
+
+An item-item model learns from products customers have bought across their histories. It suggests up to 10 products a customer hasn't bought, explains the strongest connection, and fills gaps with clearly marked bestsellers. Download `campaign_recommendations.csv` with customer ID, SKU, rank and reason. Join it to eligible recipients in your own email tool, and check stock and recent purchases before sending. It is not a replenishment list and doesn't measure revenue lift.
+
+Try **Sales forecast → Real retail sample** for a second forecast example, with aggregated actual product sales in GBP. Both real examples are adapted from [UCI Online Retail](docs/online-retail-demo.md); the original synthetic forecast example is still available.
+
 ## Bring a CSV
 
 | Mode | Columns | Example |

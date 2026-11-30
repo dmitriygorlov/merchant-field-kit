@@ -66,8 +66,8 @@ def test_streamlit_sample_flow():
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "forecast_app.py"),
                             default_timeout=45).run()
     assert not app.exception
-    assert app.radio[1].value == "revenue"
-    app.radio[1].set_value("both").run()
+    assert app.radio(key="target").value == "revenue"
+    app.radio(key="target").set_value("both").run()
     app.button[0].click().run()
     assert not app.exception and not app.error
     assert app.subheader[0].value.startswith("Revenue · Method:")
@@ -81,7 +81,7 @@ def test_streamlit_sample_flow():
         assert not app.exception and not app.error
         assert app.title[0].value == title
         assert len(app.metric) == 2
-    app.radio[0].set_value("daily").run()
+    app.radio(key="mode").set_value("daily").run()
     assert not app.exception
     assert app.button[0].disabled
     assert not app.metric
@@ -90,7 +90,7 @@ def test_streamlit_sample_flow():
 def test_streamlit_order_upload_and_ambiguous_date_override():
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "forecast_app.py"),
                             default_timeout=45).run()
-    app.radio[0].set_value("orders").run()
+    app.radio(key="mode").set_value("orders").run()
     fixture = Path(__file__).resolve().parents[1] / "examples" / "sample_orders.csv"
     raw = fixture.read_bytes().replace(b"2025-01-06", b"01/06/2025")
     app.get("file_uploader")[0].upload("order_lines.csv", raw, "text/csv").run()
@@ -108,11 +108,11 @@ def test_streamlit_order_upload_and_ambiguous_date_override():
 def test_streamlit_legacy_daily_upload_select_units():
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "forecast_app.py"),
                             default_timeout=45).run()
-    app.radio[0].set_value("daily").run()
+    app.radio(key="mode").set_value("daily").run()
     app.get("file_uploader")[0].upload("daily.csv", sample_csv(), "text/csv").run()
     app.button[0].click().run()
     assert app.error[0].value == "This file does not contain the selected target."
-    app.radio[1].set_value("units_ordered").run()
+    app.radio(key="target").set_value("units_ordered").run()
     app.button[0].click().run()
     assert not app.exception and not app.error
     assert app.subheader[0].value == "Ordered units · Method: Prophet"
@@ -122,7 +122,7 @@ def test_streamlit_legacy_daily_upload_select_units():
 def test_streamlit_ambiguous_money_upload_never_produces_a_forecast():
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "forecast_app.py"),
                             default_timeout=45).run()
-    app.radio[0].set_value("orders").run()
+    app.radio(key="mode").set_value("orders").run()
     raw = b"date;sku;units_ordered;unit_price\n2025-01-06;A;2;1,234\n"
     app.get("file_uploader")[0].upload("order_lines.csv", raw, "text/csv").run()
     for lang, phrase in [("en", "Line 2"), ("ru", "Строка 2"), ("sr", "Red 2")]:
